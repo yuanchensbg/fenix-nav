@@ -134,9 +134,12 @@ module Amap {
         return p;
     }
 
-    function routeUrl() as String { return BASE + "/v5/direction/driving"; }
+    function routeUrl(walk as Boolean) as String { return BASE + (walk ? "/v5/direction/walking" : "/v5/direction/driving"); }
 
-    function routeParams(fLat, fLon, tLat, tLon) as Dictionary {
+    function routeParams(fLat, fLon, tLat, tLon, walk as Boolean) as Dictionary {
+        if (walk) {
+            return {"key" => key(), "origin" => ll(fLat, fLon), "destination" => ll(tLat, tLon), "show_fields" => "cost,navi,polyline"};
+        }
         return {
             "key" => key(),
             "origin" => ll(fLat, fLon),

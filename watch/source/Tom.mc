@@ -29,7 +29,11 @@ module Tom {
     // Route request URL. headingDeg < 0 = unknown.
     // refresh = the POST variant that re-checks the current route (supportingPoints in the body)
     // and returns faster alternatives only if there are any (alternativeType=betterRoute).
-    function routeUrl(fLat, fLon, tLat, tLon, headingDeg, refresh as Boolean) as String {
+    function routeUrl(fLat, fLon, tLat, tLon, headingDeg, refresh as Boolean, walk as Boolean) as String {
+        if (walk) {
+            return BASE + "/routing/1/calculateRoute/" + fmt(fLat) + "," + fmt(fLon) + ":" + fmt(tLat) + "," + fmt(tLon)
+                + "/json?key=" + key() + "&travelMode=pedestrian&instructionsType=coded&routeRepresentation=encodedPolyline";
+        }
         var u = BASE + "/routing/1/calculateRoute/" + fmt(fLat) + "," + fmt(fLon) + ":" + fmt(tLat) + "," + fmt(tLon)
             + "/json?key=" + key()
             + "&traffic=true&travelMode=car&instructionsType=coded"

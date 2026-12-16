@@ -92,6 +92,7 @@ class NavDelegate extends WatchUi.BehaviorDelegate {
             }
         }
         menu.addItem(new WatchUi.MenuItem(Txt.t(md.mode == 1 ? Rez.Strings.ShowTurn : Rez.Strings.ShowMap), null, :view, null));
+        menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.Travel), Txt.t(md.walk ? Rez.Strings.ModeWalk : Rez.Strings.ModeCar), :travel, null));
         menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.MapType), typeName(), :maptype, null));
         menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.Tilt), Txt.t(md.tilt ? Rez.Strings.On : Rez.Strings.Off), :tilt, null));
         menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.Orient),
@@ -137,6 +138,14 @@ class NavMenuDelegate extends WatchUi.Menu2InputDelegate {
             item.setSubLabel(tiles.type == 1 ? Txt.t(Rez.Strings.MapDark) : (tiles.type == 2 ? Txt.t(Rez.Strings.MapSat) : Txt.t(Rez.Strings.MapLight)));
             WatchUi.requestUpdate();
             return;                       // stay in the menu, select again to cycle
+        } else if (id == :travel) {
+            md.setWalk(!md.walk);
+            Application.Storage.setValue("walk", md.walk);
+            item.setSubLabel(Txt.t(md.walk ? Rez.Strings.ModeWalk : Rez.Strings.ModeCar));
+            var d = gd.dest;
+            if (md.active && !md.demo && !md.sim && d != null) { gd.start(d[0], d[1], d[2]); }   // new route for the new mode
+            WatchUi.requestUpdate();
+            return;                       // stay in the menu
         } else if (id == :tilt) {
             md.tilt = !md.tilt;
             Application.Storage.setValue("tilt", md.tilt);

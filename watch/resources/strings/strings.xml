@@ -21,6 +21,12 @@
     <string id="OfferKeys">START = ja   BACK = nein</string>
 
     <string id="Menu">Fenix Nav</string>
+    <string id="ModeTitle">Wie unterwegs?</string>
+    <string id="ModeCar">Auto</string>
+    <string id="ModeCarSub">Karte dreht mit der Fahrtrichtung</string>
+    <string id="ModeWalk">Zu Fuß</string>
+    <string id="ModeWalkSub">Karte dreht mit dem Kompass</string>
+    <string id="Travel">Unterwegs</string>
     <string id="Demo">Demo ohne Karte</string>
     <string id="DemoSub">Pfeile, ohne Internet</string>
     <string id="SimDemo">Demo-Fahrt mit Karte</string>

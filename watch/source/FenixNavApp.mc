@@ -65,7 +65,7 @@ class FenixNavApp extends Application.AppBase {
     function onTick() as Void {
         quarter++;
         if (quarter % 4 != 0) {
-            if (model.mode == 1 && model.headUp && !model.moving()) { WatchUi.requestUpdate(); }
+            if (model.mode == 1 && model.headUp && model.walk) { WatchUi.requestUpdate(); }
             return;
         }
         model.tick();
@@ -89,7 +89,25 @@ class FenixNavApp extends Application.AppBase {
         WatchUi.requestUpdate();
     }
 
+    // First question on every start: car or on foot (last choice is pre-selected).
     function getInitialView() {
-        return [new NavView(model, guide, tiles), new NavDelegate(model, guide, tiles)];
+        if (AUTO_DEMO) { return [new NavView(model, guide, tiles), new NavDelegate(model, guide, tiles)]; }
+        var w = Application.Storage.getValue("walk");
+        var menu = new WatchUi.Menu2({:title => Txt.t(Rez.Strings.ModeTitle), :focus => (w == true) ? 1 : 0});
+        menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.ModeCar), Txt.t(Rez.Strings.ModeCarSub), :car, null));
+        menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.ModeWalk), Txt.t(Rez.Strings.ModeWalkSub), :walk, null));
+        return [menu, new TravelDelegate(self)];
     }
+
+    function begin(walk as Boolean) {
+        model.setWalk(walk);
+        Application.Storage.setValue("walk", walk);
+        WatchUi.switchToView(new NavView(model, guide, tiles), new NavDelegate(model, guide, tiles), WatchUi.SLIDE_IMMEDIATE);
+    }
+}
+
+class TravelDelegate extends WatchUi.Menu2InputDelegate {
+    hidden var app;
+    function initialize(a) { Menu2InputDelegate.initialize(); app = a; }
+    function onSelect(item) { app.begin(item.getId() == :walk); }
 }

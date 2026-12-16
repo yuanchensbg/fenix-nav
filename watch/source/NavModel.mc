@@ -83,8 +83,9 @@ class NavModel {
 
     // Zoom level: closer when slow, wider on the motorway; UP/DOWN shift it.
     function zoom() as Number {
-        var z = 17;
-        if (speed > 25.0) { z = 15; }
+        var z = walk ? 18 : 17;
+        if (walk) {}
+        else if (speed > 25.0) { z = 15; }
         else if (speed > 14.0) { z = 16; }
         z += zoomOfs;
         if (z < 10) { z = 10; }
@@ -99,11 +100,19 @@ class NavModel {
         zoomShownAt = System.getTimer();
     }
 
-    // Map rotation source: GPS course while driving, the watch compass when standing or walking.
-    function moving() as Boolean { return heading >= 0 && (speed > 2.5 || demo || sim); }
+    // Car or on foot (chosen at start).
+    var walk = false;
 
+    function setWalk(w as Boolean) {
+        walk = w;
+        smooth = -1.0;
+    }
+
+    // Map rotation:
+    //   car     = direction of travel from GPS (keeps the last direction while standing, never the watch compass)
+    //   on foot = the watch compass (where the watch points)
     function headingDeg() {
-        if (moving()) { smooth = heading; return heading; }
+        if (!walk || demo || sim) { return heading >= 0 ? heading : 0.0; }
         var now = System.getTimer();
         if (now - smoothAt < 60 && smooth >= 0) { return smooth; }   // once per frame
         smoothAt = now;

@@ -34,6 +34,9 @@ Open Source, MIT-Lizenz.
 | **BACK** | App verlassen | zurück zur Abbiegeansicht |
 | Display antippen | Ansicht wechseln | Ansicht wechseln |
 
+* **Beim Start:** *Auto* oder *Zu Fuß* wählen (später im Menü unter *Unterwegs* änderbar).
+  Auto = Karte dreht mit der Fahrtrichtung (GPS), auch an der Ampel; Zu Fuß = Karte dreht mit dem Kompass der Uhr,
+  Fußwege-Route, näherer Zoom, keine Verkehrsprüfung.
 * **Schnellere Route bei Stau:** alle 3 Minuten prüft die Uhr die Verkehrslage. Ist eine Alternative mindestens
   2 Minuten schneller, vibriert sie: **START** = neue Route, **BACK** = bleiben (verschwindet nach 20 s).
 * **Falsch abgebogen:** nach wenigen Sekunden neue Route.

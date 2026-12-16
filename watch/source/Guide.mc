@@ -409,13 +409,13 @@ class Guide {
         lastRefresh = System.getTimer();
         if (routeA) {
             // AMap: always a fresh best route from here (also the traffic check)
-            Communications.makeWebRequest(Amap.routeUrl(), Amap.routeParams(md.lat, md.lon, dest[1], dest[2]),
+            Communications.makeWebRequest(Amap.routeUrl(md.walk), Amap.routeParams(md.lat, md.lon, dest[1], dest[2], md.walk),
                 {:method => Communications.HTTP_REQUEST_METHOD_GET,
                  :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON}, method(:onRoute));
             return;
         }
         var hd = (md.speed > 3.0) ? md.heading : -1.0;
-        var url = Tom.routeUrl(md.lat, md.lon, dest[1], dest[2], hd, refresh);
+        var url = Tom.routeUrl(md.lat, md.lon, dest[1], dest[2], hd, refresh, md.walk);
         var opt = {:responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON};
         var body = null;
         if (refresh && route != null && !noPost) {
@@ -426,7 +426,7 @@ class Guide {
             // plain request: new best route from here (also the fallback if the
             // route check with supportingPoints is refused)
             opt[:method] = Communications.HTTP_REQUEST_METHOD_GET;
-            url = Tom.routeUrl(md.lat, md.lon, dest[1], dest[2], hd, false);
+            url = Tom.routeUrl(md.lat, md.lon, dest[1], dest[2], hd, false, md.walk);
         }
         Communications.makeWebRequest(url, body, opt, method(:onRoute));
     }
@@ -706,7 +706,7 @@ class Guide {
         if (offer != null && now - offerAt > OFFER_MS) { offer = null; }
         if (pendingStart) { tryStart(); }
         if (md.sim && route != null && md.navState == 1 && decoder == null) { simStep(); }
-        if (route != null && md.navState != 3 && !busy && decoder == null && now - lastRefresh > REFRESH_MS) {
+        if (route != null && !md.walk && md.navState != 3 && !busy && decoder == null && now - lastRefresh > REFRESH_MS) {
             request(true);
         }
     }
