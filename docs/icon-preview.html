@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><body style="margin:0;background:#222">
+<canvas id="c" width="1000" height="1000"></canvas>
+<script>
+// 1:1 port of watch/source/Icons.mc + NavView.drawTurn layout, for a visual check.
+const RB_Y=-0.05,RB_R=0.44,BLUE='#4C8DF6',GRAY='#5F6368';
+const bez=(o,p0,p1,p2,n)=>{for(let i=1;i<=n;i++){const t=i/n,u=1-t;o.push([u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]]);}return o;};
+const arc=(o,cx,cy,r,a0,a1,n)=>{for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cx+r*Math.cos(a),cy-r*Math.sin(a)]);}return o;};
+function exitAngle(ra,rs){if(ra==4)return rs==1?210:-25;if(ra==2)return rs==1?180:0;if(ra==3)return rs==1?135:45;if(ra==5)return 250;return 90;}
+function shape(m,ra,rs){let blue=[],gray=[];
+ if(m==2){blue=[[-0.35,0.95],[-0.35,0.05]];bez(blue,[-0.35,0.05],[-0.35,-0.35],[0.05,-0.35],6);blue.push([0.42,-0.35]);}
+ else if(m==3){gray.push([[-0.2,0.15],[-0.2,-0.9]]);blue=[[-0.2,0.95],[-0.2,0.15]];bez(blue,[-0.2,0.15],[-0.2,-0.15],[0.22,-0.45],6);}
+ else if(m==4){gray.push([[-0.35,-0.3],[-0.35,-0.9]]);blue=[[-0.35,0.95],[-0.35,-0.3]];bez(blue,[-0.35,-0.3],[-0.35,-0.75],[0.0,-0.5],6);blue.push([0.25,-0.12]);}
+ else if(m==5){blue=[[-0.3,0.95],[-0.3,-0.2]];arc(blue,0,-0.2,0.3,180,0,8);blue.push([0.3,0.2]);}
+ else if(m==6){const g=[[0,0.25]];bez(g,[0,0.25],[0,-0.15],[-0.5,-0.62],6);gray.push(g);blue=[[0,0.95],[0,0.25]];bez(blue,[0,0.25],[0,-0.15],[0.42,-0.52],6);}
+ else if(m==7){gray.push([[-0.25,0.95],[-0.25,-0.92]]);blue=[[-0.25,0.95],[-0.25,0.35]];bez(blue,[-0.25,0.35],[-0.25,-0.05],[0.2,-0.4],6);}
+ else if(m==8||m==9){gray.push([[0.3,0.95],[0.3,-0.92]]);blue=[[-0.35,0.95],[-0.35,0.45]];bez(blue,[-0.35,0.45],[-0.35,0.05],[0.3,-0.2],6);blue.push([0.3,-0.45]);}
+ else if(m==10){const t=exitAngle(ra,rs);gray.push(arc([],0,RB_Y,RB_R,0,360,24));
+  for(const a of [0,90,180]){if(Math.abs(a-t)>25){const r=a*Math.PI/180;gray.push([[RB_R*Math.cos(r),RB_Y-RB_R*Math.sin(r)],[0.95*Math.cos(r),RB_Y-0.95*Math.sin(r)]]);}}
+  blue=[[0,0.95],[0,RB_Y+RB_R]];arc(blue,0,RB_Y,RB_R,-90,t,Math.trunc((t+90)/15)+2);const tr=t*Math.PI/180;blue.push([0.6*Math.cos(tr),RB_Y-0.6*Math.sin(tr)]);}
+ else blue=[[0,0.95],[0,-0.5]];
+ return [blue,gray];}
+function poly(g,pts,cx,cy,s,mir,w){let px=null,py=null;g.lineWidth=w;g.lineCap='butt';
+ for(const p of pts){const x=cx+(mir?-p[0]:p[0])*s,y=cy+p[1]*s;if(px!=null){g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();}
+ g.beginPath();g.arc(x,y,w/2,0,7);g.fill();px=x;py=y;}}
+function head(g,pts,cx,cy,s,mir){const n=pts.length,a=pts[n-2],b=pts[n-1];const x1=cx+(mir?-a[0]:a[0])*s,y1=cy+a[1]*s,x2=cx+(mir?-b[0]:b[0])*s,y2=cy+b[1]*s;
+ const dx=x2-x1,dy=y2-y1,l0=Math.hypot(dx,dy);if(l0<0.001)return;const ux=dx/l0,uy=dy/l0,l=s*0.42,hw=s*0.32;
+ g.beginPath();g.moveTo(x2+ux*l,y2+uy*l);g.lineTo(x2-uy*hw,y2+ux*hw);g.lineTo(x2+uy*hw,y2-ux*hw);g.fill();}
+function draw(g,m,sd,ra,rs,cw,rx,cx,cy,s,route,other,withOther,fg){
+ if(m==11){g.fillStyle=route;g.beginPath();g.arc(cx,cy-0.25*s,0.45*s,0,7);g.fill();g.beginPath();g.moveTo(cx-0.39*s,cy-0.03*s);g.lineTo(cx+0.39*s,cy-0.03*s);g.lineTo(cx,cy+0.85*s);g.fill();g.fillStyle=fg;g.beginPath();g.arc(cx,cy-0.25*s,0.16*s,0,7);g.fill();return;}
+ let mir=sd==1;if(m==10){mir=cw==1;if(cw==1)rs=1-rs;}const sh=shape(m,ra,rs);let w=Math.max(2,Math.trunc(s*(m==10?0.18:0.24)));
+ if(withOther){g.strokeStyle=g.fillStyle=other;for(const p of sh[1])poly(g,p,cx,cy,s,mir,w);}
+ g.strokeStyle=g.fillStyle=route;poly(g,sh[0],cx,cy,s,mir,w);head(g,sh[0],cx,cy,s,mir);
+ if(m==10&&rx>0&&withOther){g.fillStyle=fg;g.font=`500 ${Math.round(s*0.3)}px Segoe UI`;g.textAlign='center';g.textBaseline='middle';g.fillText(rx,cx,cy+RB_Y*s);}}
+function laneMan(c){return {l:[2,1],r:[2,0],a:[3,1],b:[3,0],x:[4,1],y:[4,0],u:[5,1],v:[5,0]}[c]||[1,0];}
+function lanesDraw(g,lanes,cx,cy,s,on,off){const n=lanes.length;if(!n)return;const step=s*2.5,x0=cx-step*(n-1)/2;
+ for(let pass=0;pass<2;pass++)for(let i=0;i<n;i++)for(const ch of lanes[i]){const up=ch!==ch.toLowerCase();if((pass==1)==up){const lm=laneMan(ch.toLowerCase());draw(g,lm[0],lm[1],0,0,0,0,x0+i*step,cy,s,up?on:off,off,false,on);}}}
+// watch faces: 454 px scaled to 240
+const cases=[
+ {n:'Y-Gabelung rechts',m:6,sd:0,d:'350',s:'A2 Richtung Graz',ln:['a','a','B','B']},
+ {n:'Y-Gabelung links',m:6,sd:1,d:'200',s:'A23 Zentrum',ln:['A','A','b']},
+ {n:'Ausfahrt rechts',m:7,sd:0,d:'800',s:'Ausfahrt 7 Wien-Favoriten',ln:['s','s','sB']},
+ {n:'Kreisverkehr 2. Ausfahrt',m:10,ra:1,rs:0,rx:2,d:'120',s:'Triester Straße',ln:[]},
+ {n:'Kreisverkehr 3. Ausf. links',m:10,ra:2,rs:1,rx:3,d:'90',s:'Ringstraße',ln:[]},
+ {n:'Links mit Spuren',m:2,sd:1,d:'250',s:'Landstraßer Hauptstraße',ln:['L','s','s','r']},
+ {n:'Leicht rechts',m:3,sd:0,d:'400',s:'B17',ln:[]},
+ {n:'Scharf links / Wenden',m:4,sd:1,d:'60',s:'Gasse',ln:[]},
+ {n:'Wenden',m:5,sd:1,d:'30',s:'',ln:[]},
+ {n:'Einfädeln rechts',m:9,sd:0,d:'500',s:'A4',ln:[]},
+ {n:'Ziel',m:11,d:'50',s:'Naschmarkt, Wien',ln:[]},
+ {n:'Kreisverkehr UK (cw) 1. links',m:10,ra:2,rs:1,rx:1,cw:1,d:'80',s:'High St',ln:[]}];
+const c=document.getElementById('c'),g=c.getContext('2d');const R=120,W=454,k=2*R/W;
+cases.forEach((q,i)=>{const ox=(i%4)*250+5,oy=Math.floor(i/4)*300+10;g.save();g.translate(ox,oy);
+ g.fillStyle='#000';g.beginPath();g.arc(R,R,R,0,7);g.fill();g.save();g.beginPath();g.arc(R,R,R,0,7);g.clip();g.scale(k,k);
+ const cx=W/2,h=W;g.fillStyle='#9a9a9a';g.font='22px Segoe UI';g.textAlign='center';g.textBaseline='middle';g.fillText('14:21',cx,h*0.12);
+ draw(g,q.m,q.sd||0,q.ra||0,q.rs||0,q.cw||0,q.rx||0,cx,h*0.33,W*0.13,BLUE,GRAY,true,'#fff');
+ g.fillStyle='#fff';g.font='500 64px Segoe UI';g.fillText(q.d+' m',cx,h*0.555);
+ g.fillStyle='#cfcfcf';g.font='28px Segoe UI';g.fillText(q.s,cx,h*0.675);
+ lanesDraw(g,q.ln,cx,h*0.765,W*0.038,'#fff',GRAY);
+ g.font='24px Segoe UI';g.fillStyle='#81C995';g.fillText('6 min · 3,2 km · 14:27',cx,h*0.865);
+ g.restore();g.fillStyle='#ccc';g.font='13px Segoe UI';g.textAlign='center';g.fillText(q.n,R,2*R+16);g.restore();});
+</script></body></html>

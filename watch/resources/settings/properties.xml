@@ -1,0 +1,10 @@
+<properties>
+    <property id="apiKey" type="string"></property>
+    <property id="dest" type="string"></property>
+    <property id="fav1" type="string"></property>
+    <property id="fav2" type="string"></property>
+    <property id="fav3" type="string"></property>
+    <property id="fav4" type="string"></property>
+    <property id="fav5" type="string"></property>
+    <property id="fav6" type="string"></property>
+</properties>

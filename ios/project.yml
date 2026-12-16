@@ -1,0 +1,61 @@
+# XcodeGen spec: run `xcodegen` in this folder to create FenixNav.xcodeproj
+name: FenixNav
+options:
+  deploymentTarget:
+    iOS: "16.0"
+# Versions pinned for Xcode 16.2 (newest Xcode on macOS 14.5):
+#   Navigation/Maps SDK 10.8.0+ require Xcode 26, so stay on 10.7.0 (2025-12-18).
+#   ConnectIQ 1.6.0 is the newest tag built with an Xcode older than 16.2.
+# With Xcode 26 you can raise these (Navigation 11.x needs iOS 17).
+packages:
+  GoogleNavigation:
+    url: https://github.com/googlemaps/ios-navigation-sdk
+    exactVersion: "10.7.0"
+  GoogleMaps:
+    url: https://github.com/googlemaps/ios-maps-sdk
+    exactVersion: "10.7.0"
+  ConnectIQ:
+    url: https://github.com/garmin/connectiq-companion-app-sdk-ios
+    exactVersion: "1.6.0"
+targets:
+  FenixNav:
+    type: application
+    platform: iOS
+    sources: [FenixNav]
+    configFiles:
+      Debug: Secrets.xcconfig
+      Release: Secrets.xcconfig
+    dependencies:
+      - package: GoogleNavigation
+        product: GoogleNavigation
+      - package: GoogleMaps
+        product: GoogleMaps
+      - package: ConnectIQ
+        product: ConnectIQ
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID)
+        DEVELOPMENT_TEAM: $(TEAM_ID)
+        CODE_SIGN_STYLE: Automatic
+        OTHER_LDFLAGS: -ObjC
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: FenixNav/Info.plist
+      properties:
+        CFBundleDisplayName: Fenix Nav
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        GMS_API_KEY: $(GMS_API_KEY)
+        STATIC_MAPS_KEY: $(STATIC_MAPS_KEY)
+        LSApplicationQueriesSchemes: [gcm-ciq]
+        CFBundleURLTypes:
+          - CFBundleURLName: fenixnav
+            CFBundleURLSchemes: [fenixnav-ciq]
+        UIBackgroundModes: [location, audio, bluetooth-central]
+        NSBluetoothAlwaysUsageDescription: Fenix Nav sendet die Navigation per Bluetooth an deine Garmin-Uhr.
+        NSLocationWhenInUseUsageDescription: Fenix Nav braucht deinen Standort für die Navigation.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Damit die Navigation auf der Uhr weiterläuft, wenn das iPhone gesperrt ist.

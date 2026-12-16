@@ -1,0 +1,70 @@
+import Toybox.Application;
+import Toybox.Lang;
+import Toybox.Position;
+import Toybox.Timer;
+import Toybox.WatchUi;
+
+// Stand-alone navigation: GPS on the watch, routes/traffic/map from TomTom
+// through the internet of the phone (Garmin Connect app).
+class FenixNavApp extends Application.AppBase {
+    var model;
+    var guide;
+    var tiles;
+    hidden var timer;
+    hidden var ticks = 0;
+
+    function initialize() {
+        AppBase.initialize();
+        model = new NavModel();
+        guide = new Guide(model);
+        tiles = new MapTiles();
+    }
+
+    function onStart(state) {
+        var t = Application.Storage.getValue("maptype");
+        if (t instanceof Lang.Number) { tiles.type = t; }
+        var tl = Application.Storage.getValue("tilt");
+        if (tl instanceof Lang.Boolean) { model.tilt = tl; }
+        Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPos));
+        timer = new Timer.Timer();
+        timer.start(method(:onTick), 1000, true);
+        if (AUTO_DEMO) { model.startDemo(); }
+    }
+
+    function onStop(state) {
+        if (timer != null) { timer.stop(); }
+        Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPos));
+    }
+
+    function onPos(info as Position.Info) as Void {
+        model.onPosition(info);
+        guide.onPosition();
+        WatchUi.requestUpdate();
+    }
+
+    function onTick() as Void {
+        model.tick();
+        guide.tick();
+        ticks++;
+        if (AUTO_DEMO && ticks % 8 == 0 && model.active) { model.mode = 1 - model.mode; }
+        WatchUi.requestUpdate();
+    }
+
+    // New destination typed in the Connect IQ app on the phone -> navigate right away.
+    function onSettingsChanged() as Void {
+        var d = Application.Properties.getValue("dest");
+        var s = (d == null) ? "" : d.toString();
+        var last = Application.Storage.getValue("lastDest");
+        if (s.length() > 0 && !s.equals(last)) {
+            Application.Storage.setValue("lastDest", s);
+            if (model.demo) { model.stopDemo(); }
+            model.mode = 0;
+            guide.startQuery(s);
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function getInitialView() {
+        return [new NavView(model, guide, tiles), new NavDelegate(model, guide, tiles)];
+    }
+}

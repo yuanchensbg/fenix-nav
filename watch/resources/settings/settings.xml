@@ -1,0 +1,14 @@
+<settings>
+    <setting propertyKey="@Properties.apiKey" title="@Strings.SetKey" prompt="@Strings.SetKeyPrompt">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+    <setting propertyKey="@Properties.dest" title="@Strings.SetDest" prompt="@Strings.SetDestPrompt">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+    <setting propertyKey="@Properties.fav1" title="@Strings.SetFav1" prompt="@Strings.SetFavPrompt"><settingConfig type="alphaNumeric"/></setting>
+    <setting propertyKey="@Properties.fav2" title="@Strings.SetFav2" prompt="@Strings.SetFavPrompt"><settingConfig type="alphaNumeric"/></setting>
+    <setting propertyKey="@Properties.fav3" title="@Strings.SetFav3" prompt="@Strings.SetFavPrompt"><settingConfig type="alphaNumeric"/></setting>
+    <setting propertyKey="@Properties.fav4" title="@Strings.SetFav4" prompt="@Strings.SetFavPrompt"><settingConfig type="alphaNumeric"/></setting>
+    <setting propertyKey="@Properties.fav5" title="@Strings.SetFav5" prompt="@Strings.SetFavPrompt"><settingConfig type="alphaNumeric"/></setting>
+    <setting propertyKey="@Properties.fav6" title="@Strings.SetFav6" prompt="@Strings.SetFavPrompt"><settingConfig type="alphaNumeric"/></setting>
+</settings>

@@ -1,0 +1,15 @@
+# secrets
+ios/Secrets.xcconfig
+*.der
+developer_key*
+
+# generated
+ios/FenixNav.xcodeproj/
+ios/FenixNav/Info.plist
+watch/bin/
+.DS_Store
+Uhr-Dateien/
+FenixNav-fuer-Mac.zip
+
+# release output
+dist/

@@ -1,0 +1,70 @@
+<strings>
+    <string id="AppName">Fenix Nav</string>
+
+    <string id="WaitTitle">Ziel wählen</string>
+    <string id="WaitHint">START drücken</string>
+    <string id="NoKey">TomTom-Schlüssel in Connect IQ eintragen</string>
+    <string id="GpsOk">GPS bereit</string>
+    <string id="GpsWait">GPS wird gesucht ...</string>
+    <string id="Routing">Route wird berechnet ...</string>
+    <string id="BackHint">BACK = beenden</string>
+    <string id="Arrived">Ziel erreicht</string>
+    <string id="Reroute">Neue Route ...</string>
+    <string id="Now">Jetzt</string>
+    <string id="Arrival">Ankunft $1$</string>
+    <string id="MapWait">Karte lädt ...</string>
+    <string id="ZoomLvl">Zoom $1$</string>
+    <string id="Faster">Schnellere Route</string>
+    <string id="Saves">spart $1$</string>
+    <string id="OfferKeys">START = ja   BACK = nein</string>
+
+    <string id="Menu">Fenix Nav</string>
+    <string id="Demo">Demo starten</string>
+    <string id="DemoStop">Demo beenden</string>
+    <string id="StopNav">Navigation beenden</string>
+    <string id="Orient">Kartenausrichtung</string>
+    <string id="OrientHead">Fahrtrichtung oben</string>
+    <string id="OrientNorth">Norden oben</string>
+    <string id="ShowMap">Karte anzeigen</string>
+    <string id="ShowTurn">Abbiegeansicht</string>
+    <string id="MapType">Kartentyp</string>
+    <string id="MapLight">Karte hell</string>
+    <string id="MapDark">Karte dunkel</string>
+    <string id="MapSat">Satellit</string>
+    <string id="Tilt">3D-Schrägansicht</string>
+    <string id="On">an</string>
+    <string id="Off">aus</string>
+    <string id="FavSub">Favorit</string>
+    <string id="Recent">Zuletzt</string>
+    <string id="FromPhone">Ziel vom iPhone</string>
+    <string id="TypeAddr">Adresse eingeben</string>
+
+    <string id="SetKey">TomTom-Schlüssel</string>
+    <string id="SetKeyPrompt">API-Schlüssel von developer.tomtom.com</string>
+    <string id="SetDest">Ziel (startet sofort)</string>
+    <string id="SetDestPrompt">Adresse oder Ort, z. B. Hofer Salzburg</string>
+    <string id="SetFav1">Favorit 1</string>
+    <string id="SetFav2">Favorit 2</string>
+    <string id="SetFav3">Favorit 3</string>
+    <string id="SetFav4">Favorit 4</string>
+    <string id="SetFav5">Favorit 5</string>
+    <string id="SetFav6">Favorit 6</string>
+    <string id="SetFavPrompt">Name = Adresse, z. B. Zuhause = Getreidegasse 9, Salzburg</string>
+
+    <string id="Straight">geradeaus</string>
+    <string id="Right">rechts</string>
+    <string id="Left">links</string>
+    <string id="SlightRight">leicht rechts</string>
+    <string id="SlightLeft">leicht links</string>
+    <string id="SharpRight">scharf rechts</string>
+    <string id="SharpLeft">scharf links</string>
+    <string id="UTurn">wenden</string>
+    <string id="KeepRight">rechts halten</string>
+    <string id="KeepLeft">links halten</string>
+    <string id="Exit">Ausfahrt</string>
+    <string id="OnRamp">Auffahrt</string>
+    <string id="Merge">einfädeln</string>
+    <string id="Roundabout">Kreisverkehr</string>
+    <string id="RbExit">$1$. Ausfahrt</string>
+    <string id="Dest">Ziel</string>
+</strings>
