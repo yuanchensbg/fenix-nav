@@ -12,13 +12,16 @@ Open Source, MIT-Lizenz.
 
 ## Einrichten (einmalig)
 
-1. **TomTom-Schlüssel:** auf <https://developer.tomtom.com> kostenlos registrieren → *Dashboard* → *Keys* →
-   den vorhandenen Schlüssel („My first API key“) kopieren.
+1. **TomTom-Schlüssel:** auf <https://my.tomtom.com> kostenlos registrieren → *Keys* →
+   den vorhandenen Schlüssel kopieren.
+   **Für China (optional):** auf <https://console.amap.com> mit chinesischer Handynummer registrieren,
+   als 个人开发者 verifizieren → *应用管理* → *创建新应用* → *添加Key* → Dienstplattform **Web服务** → Schlüssel kopieren.
 2. **App auf die Uhr:** als Beta-App über den Connect IQ Store (siehe „Updates“) – oder per USB:
    `FenixNav.prg` nach `GARMIN\APPS` kopieren.
 3. **Einstellungen:** iPhone → **Connect IQ**-App → *Geräte* → fēnix 8 → *Meine Apps* → **Fenix Nav** →
    *Einstellungen*:
-   * *TomTom-Schlüssel* einfügen
+   * *TomTom-Schlüssel* einfügen (und für China den *AMap-Schlüssel*)
+   * *Kartendienst*: **Automatisch** = in Festland-China AMap, sonst TomTom (Hongkong, Macau, Taiwan = TomTom)
    * *Favorit 1–6*: `Name = Adresse`, z. B. `Zuhause = Getreidegasse 9, Salzburg`
    * *Ziel*: eine Adresse oder ein Ort (z. B. `Hofer Salzburg`) – die Uhr startet die Navigation sofort.
 
@@ -35,6 +38,12 @@ Open Source, MIT-Lizenz.
   2 Minuten schneller, vibriert sie: **START** = neue Route, **BACK** = bleiben (verschwindet nach 20 s).
 * **Falsch abgebogen:** nach wenigen Sekunden neue Route.
 * Die Karte geht auch ohne Navigation (Menü → *Karte anzeigen*).
+* **Demo-Fahrt mit Karte** (Salzburg, TomTom) und **Demo-Fahrt China** (Shanghai, AMap) fahren eine echte Route
+  automatisch ab – beide funktionieren von überall, ideal zum Testen der Schlüssel.
+* **China (AMap):** Route, Pfeile, Kreisverkehr-Ausfahrt, Verkehrsfarben, alle 3 Minuten Verkehrsprüfung mit
+  Angebot einer schnelleren Route. Keine Spurpfeile, keine Ampel-Countdowns, kein Satellit von AMap
+  (Satellit kommt dann von TomTom). Karte maximal Zoom 17. Koordinaten werden automatisch zwischen GPS (WGS-84)
+  und dem chinesischen System (GCJ-02) umgerechnet.
 * Ohne Handyverbindung laufen die Pfeile auf der geladenen Route weiter; neue Routen, Verkehr und Karte fehlen dann.
 
 ## Updates (schnell)
@@ -64,6 +73,7 @@ markieren (nur für das eigene Garmin-Konto sichtbar, keine Prüfung durch Garmi
 | Datei | Inhalt |
 |---|---|
 | `watch/source/Tom.mc` | TomTom-Adressen, Routen-URL, Abbiegeschritte und Spuren aus der Antwort |
+| `watch/source/Amap.mc` | China: Dienstwahl, AMap-Suche/Route/Karte, GCJ-02-Umrechnung, AMap-Routen-Dekoder |
 | `watch/source/Guide.mc` | Route dekodieren, GPS auf die Route legen, nächste Abbiegung, Neuberechnung, Verkehr, Alternativen |
 | `watch/source/MapTiles.mc` | Kartenkacheln laden und gedreht zeichnen |
 | `watch/source/NavView.mc` | Abbiegeansicht, Karte, Hinweise |
@@ -77,4 +87,6 @@ markieren (nur für das eigene Garmin-Konto sichtbar, keine Prüfung durch Garmi
 * Karte und Spurdaten von TomTom, nicht Google.
 * Akku: GPS dauerhaft an – ähnlich wie eine GPS-Aktivität.
 * Getestet nur auf echten Fahrten (kein Simulator); bitte Fehler melden.
-* Vor öffentlicher Verbreitung die TomTom-Nutzungsbedingungen prüfen.
+* Vor öffentlicher Verbreitung die TomTom- und AMap-Nutzungsbedingungen prüfen.
+* AMap-Straßennamen sind chinesisch – ob die Uhr chinesische Zeichen anzeigt, hängt von der Firmware/Sprache ab.
+* Ob Garmin Connect in China die Internetanfragen der Uhr weiterleitet, ist ungetestet.

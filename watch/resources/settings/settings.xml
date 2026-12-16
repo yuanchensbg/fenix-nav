@@ -2,6 +2,16 @@
     <setting propertyKey="@Properties.apiKey" title="@Strings.SetKey" prompt="@Strings.SetKeyPrompt">
         <settingConfig type="alphaNumeric"/>
     </setting>
+    <setting propertyKey="@Properties.amapKey" title="@Strings.SetAmap" prompt="@Strings.SetAmapPrompt">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+    <setting propertyKey="@Properties.provider" title="@Strings.SetProv">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ProvAuto</listEntry>
+            <listEntry value="1">@Strings.ProvTom</listEntry>
+            <listEntry value="2">@Strings.ProvAmap</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.dest" title="@Strings.SetDest" prompt="@Strings.SetDestPrompt">
         <settingConfig type="alphaNumeric"/>
     </setting>

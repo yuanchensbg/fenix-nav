@@ -4,6 +4,7 @@
     <string id="WaitTitle">Ziel wählen</string>
     <string id="WaitHint">START drücken</string>
     <string id="NoKey">TomTom-Schlüssel in Connect IQ eintragen</string>
+    <string id="NoAmapKey">AMap-Schlüssel in Connect IQ eintragen</string>
     <string id="GpsOk">GPS bereit</string>
     <string id="GpsWait">GPS wird gesucht ...</string>
     <string id="GpsRough">Standort ungefähr</string>
@@ -24,6 +25,8 @@
     <string id="DemoSub">Pfeile, ohne Internet</string>
     <string id="SimDemo">Demo-Fahrt mit Karte</string>
     <string id="SimDemoSub">echte Route in Salzburg</string>
+    <string id="SimChina">Demo-Fahrt China</string>
+    <string id="SimChinaSub">AMap-Route in Shanghai</string>
     <string id="DemoStop">Demo beenden</string>
     <string id="StopNav">Navigation beenden</string>
     <string id="Orient">Kartenausrichtung</string>
@@ -44,7 +47,13 @@
     <string id="TypeAddr">Adresse eingeben</string>
 
     <string id="SetKey">TomTom-Schlüssel</string>
-    <string id="SetKeyPrompt">API-Schlüssel von developer.tomtom.com</string>
+    <string id="SetKeyPrompt">API-Schlüssel von my.tomtom.com</string>
+    <string id="SetAmap">AMap-Schlüssel (China)</string>
+    <string id="SetAmapPrompt">Web-Service-Schlüssel von console.amap.com</string>
+    <string id="SetProv">Kartendienst</string>
+    <string id="ProvAuto">Automatisch (China = AMap)</string>
+    <string id="ProvTom">Immer TomTom</string>
+    <string id="ProvAmap">Immer AMap</string>
     <string id="SetDest">Ziel (startet sofort)</string>
     <string id="SetDestPrompt">Adresse oder Ort, z. B. Hofer Salzburg</string>
     <string id="SetFav1">Favorit 1</string>

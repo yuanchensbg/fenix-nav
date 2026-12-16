@@ -173,7 +173,10 @@ class NavView extends WatchUi.View {
         dc.drawText(cx, h * 0.56, Graphics.FONT_SMALL, Txt.t(Rez.Strings.WaitTitle), C);
         var hint = Txt.t(Rez.Strings.WaitHint);
         var col = 0x9A9A9A;
-        if (Tom.key().length() == 0) { hint = Txt.t(Rez.Strings.NoKey); col = 0xF9AB00; }
+        if (Prov.key(md.lat, md.lon).length() == 0) {
+            hint = Prov.amap(md.lat, md.lon) ? Txt.t(Rez.Strings.NoAmapKey) : Txt.t(Rez.Strings.NoKey);
+            col = 0xF9AB00;
+        }
         else if (md.status.length() > 0) { hint = md.status; col = 0xF28B82; }
         dc.setColor(col, TR);
         dc.drawText(cx, h * 0.70, Graphics.FONT_XTINY, fit(dc, hint, Graphics.FONT_XTINY, w * 0.8), C);
@@ -285,6 +288,7 @@ class NavView extends WatchUi.View {
         var tilt = md.tilt ? 0.6 : 1.0;
         var dark = tiles.type != 0;
         var z = md.zoom();
+        if (z > 17 && tiles.type != 2 && Prov.amap(md.lat, md.lon)) { z = 17; }    // AMap maps end at zoom 17
         var sc = 1.1;
 
         dc.setColor(dark ? 0x1F2329 : 0xE8EAED, dark ? 0x1F2329 : 0xE8EAED);

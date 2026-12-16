@@ -100,6 +100,7 @@ class NavDelegate extends WatchUi.BehaviorDelegate {
             menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.DemoStop), null, :demo, null));
         } else if (!md.active) {
             menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.SimDemo), Txt.t(Rez.Strings.SimDemoSub), :sim, null));
+            menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.SimChina), Txt.t(Rez.Strings.SimChinaSub), :simcn, null));
             menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.Demo), Txt.t(Rez.Strings.DemoSub), :demo, null));
         }
         WatchUi.pushView(menu, new NavMenuDelegate(md, gd, tiles), WatchUi.SLIDE_UP);
@@ -143,9 +144,10 @@ class NavMenuDelegate extends WatchUi.Menu2InputDelegate {
             md.headUp = !md.headUp;
         } else if (id == :demo) {
             if (md.demo) { md.stopDemo(); } else { gd.stop(); md.startDemo(); }
-        } else if (id == :sim) {
+        } else if (id == :sim || id == :simcn) {
             md.mode = 1;                  // start on the map
-            gd.startSim();
+            tiles.clear();
+            gd.startSim(id == :simcn);
         } else if (id == :stop) {
             gd.stop();
             md.sim = false;

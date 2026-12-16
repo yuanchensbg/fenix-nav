@@ -213,6 +213,8 @@ class Guide {
     hidden var decoder = null;
     hidden var searchFor = null;
     hidden var queued = null;   // routes waiting for decoding
+    hidden var searchA = false; // last search went to AMap
+    hidden var routeA = false;  // last route request went to AMap
 
     function initialize(model) { md = model; }
 
@@ -222,26 +224,32 @@ class Guide {
     function startQuery(q as String) {
         q = q.toString();
         if (q.length() == 0) { return; }
-        if (Tom.key().length() == 0) { md.status = "TomTom-Schlüssel fehlt"; md.active = false; return; }
+        if (Prov.key(md.lat, md.lon).length() == 0) { md.status = Prov.missingKey(md.lat, md.lon); md.active = false; return; }
         var c = Application.Storage.getValue("geo:" + q);
         if (c instanceof Lang.Array && c.size() == 3) { start(c[0], c[1], c[2]); return; }
         searchFor = q;
         md.status = "Suche " + q + " ...";
-        Communications.makeWebRequest(Tom.searchUrl(q, md.lat, md.lon), null,
-            {:method => Communications.HTTP_REQUEST_METHOD_GET,
-             :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON}, method(:onSearch));
+        var opt = {:method => Communications.HTTP_REQUEST_METHOD_GET,
+                   :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON};
+        searchA = Prov.amap(md.lat, md.lon);
+        if (searchA) {
+            Communications.makeWebRequest(Amap.searchUrl(), Amap.searchParams(q, md.lat, md.lon), opt, method(:onSearch));
+        } else {
+            Communications.makeWebRequest(Tom.searchUrl(q, md.lat, md.lon), null, opt, method(:onSearch));
+        }
     }
 
     function onSearch(code as Lang.Number, data as Lang.Dictionary or Lang.String or Null) as Void {
         var q = searchFor;
         searchFor = null;
         if (code != 200 || !(data instanceof Lang.Dictionary)) { md.status = Tom.errText(code); WatchUi.requestUpdate(); return; }
-        var res = data["results"];
+        if (searchA && Amap.failed(data)) { md.status = Amap.errText(data); WatchUi.requestUpdate(); return; }
+        var res = searchA ? data["tips"] : data["results"];
         if (!(res instanceof Lang.Array) || res.size() == 0) { md.status = "Ziel nicht gefunden"; WatchUi.requestUpdate(); return; }
         // up to 6 suggestions: [title, subtitle, lat, lon]
         var list = [];
         for (var i = 0; i < res.size() && list.size() < 6; i++) {
-            var it = suggestion(res[i]);
+            var it = searchA ? Amap.suggestion(res[i], md.lat, md.lon) : suggestion(res[i]);
             if (it != null) { list.add(it); }
         }
         res = null;
@@ -301,16 +309,20 @@ class Guide {
         start(it[0], it[2], it[3]);
     }
 
-    // Demo drive: real TomTom route through Salzburg, driven automatically.
-    function startSim() {
-        if (Tom.key().length() == 0) { md.status = "TomTom-Schlüssel fehlt"; return; }
-        md.lat = 47.8058;       // Mirabellplatz
-        md.lon = 13.0420;
+    // Demo drive on a real route, driven automatically:
+    // Salzburg with TomTom, or Shanghai with AMap (works from anywhere, for testing).
+    function startSim(china as Boolean) {
+        var la = china ? 31.2304 : 47.8058;     // People's Square / Mirabellplatz
+        var lo = china ? 121.4737 : 13.0420;
+        if (Prov.key(la, lo).length() == 0) { md.status = Prov.missingKey(la, lo); return; }
+        md.lat = la;
+        md.lon = lo;
         md.hasFix = true;
         md.approx = false;
         md.speed = 0.0;
-        md.heading = 180.0;
-        start("Demo: Flughafen Salzburg", 47.7933, 13.0043);
+        md.heading = 90.0;
+        if (china) { start("Demo: Oriental Pearl Tower", 31.2397, 121.4998); }
+        else { start("Demo: Flughafen Salzburg", 47.7933, 13.0043); }
         md.sim = true;
     }
 
@@ -392,6 +404,16 @@ class Guide {
         if (dest == null || busy) { return; }
         busy = true;
         refreshReq = refresh;
+        routeA = Prov.amap(md.lat, md.lon);
+        if (!refresh) { lastReroute = System.getTimer(); }
+        lastRefresh = System.getTimer();
+        if (routeA) {
+            // AMap: always a fresh best route from here (also the traffic check)
+            Communications.makeWebRequest(Amap.routeUrl(), Amap.routeParams(md.lat, md.lon, dest[1], dest[2]),
+                {:method => Communications.HTTP_REQUEST_METHOD_GET,
+                 :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON}, method(:onRoute));
+            return;
+        }
         var hd = (md.speed > 3.0) ? md.heading : -1.0;
         var url = Tom.routeUrl(md.lat, md.lon, dest[1], dest[2], hd, refresh);
         var opt = {:responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON};
@@ -406,8 +428,6 @@ class Guide {
             opt[:method] = Communications.HTTP_REQUEST_METHOD_GET;
             url = Tom.routeUrl(md.lat, md.lon, dest[1], dest[2], hd, false);
         }
-        if (!refresh) { lastReroute = System.getTimer(); }
-        lastRefresh = System.getTimer();
         Communications.makeWebRequest(url, body, opt, method(:onRoute));
     }
 
@@ -439,6 +459,7 @@ class Guide {
             WatchUi.requestUpdate();
             return;
         }
+        if (routeA) { onAmapRoute(data); return; }
         var rs = data["routes"];
         if (!(rs instanceof Lang.Array) || rs.size() == 0) {
             if (!refreshReq) { md.status = "Keine Route gefunden"; WatchUi.requestUpdate(); }
@@ -457,6 +478,51 @@ class Guide {
         nextDecode();
     }
 
+    // AMap answer: one best route from the current position. On a traffic check it either
+    // silently replaces the current route (same way, new traffic/ETA) or is offered if it
+    // is a different way that saves at least 2 minutes.
+    hidden function onAmapRoute(data) {
+        if (Amap.failed(data)) {
+            if (!refreshReq) {
+                md.status = Amap.errText(data);
+                if (route == null) { md.navState = 2; }
+                WatchUi.requestUpdate();
+            }
+            return;
+        }
+        var rt = data["route"];
+        var ps = (rt instanceof Lang.Dictionary) ? rt["paths"] : null;
+        if (!(ps instanceof Lang.Array) || ps.size() == 0) {
+            if (!refreshReq) { md.status = "Keine Route gefunden"; WatchUi.requestUpdate(); }
+            return;
+        }
+        var m0 = Amap.meta(ps[0]);
+        data = null;
+        ps = null;
+        rt = null;
+        queued = [m0, null];
+        if (refreshReq && route != null) {
+            var save = remainingTime() - m0["time"];
+            var remLen = remainingLen();
+            var diff = (m0["len"] - remLen).abs();
+            if (save >= 120 && diff > remLen * 0.03) { queued = [null, m0]; }
+        }
+        nextDecode();
+    }
+
+    hidden function remainingLen() as Float {
+        if (route == null || route.cum.size() == 0) { return 0.0; }
+        var total = route.cum[route.cum.size() - 1];
+        var de = total - along;
+        return de < 0 ? 0.0 : de;
+    }
+
+    hidden function remainingTime() as Number {
+        if (route == null || route.cum.size() == 0) { return 0; }
+        var total = route.cum[route.cum.size() - 1];
+        return (total > 0) ? (route.time * remainingLen() / total).toNumber() : route.time;
+    }
+
     hidden function nextDecode() {
         if (queued == null) { return; }
         var m = queued[0];
@@ -464,11 +530,11 @@ class Guide {
             m = queued[1];
             queued = null;
             if (m == null) { return; }
-            decoder = new Decoder(m, method(:onAlt));
+            decoder = (m["amap"] != null) ? new AmapDecoder(m, method(:onAlt)) : new Decoder(m, method(:onAlt));
             return;
         }
         queued[0] = null;
-        decoder = new Decoder(m, method(:onMain));
+        decoder = (m["amap"] != null) ? new AmapDecoder(m, method(:onMain)) : new Decoder(m, method(:onMain));
     }
 
     function onMain(r as Route) as Void {
@@ -487,7 +553,7 @@ class Guide {
     function onAlt(r as Route) as Void {
         decoder = null;
         if (dest == null || route == null) { return; }
-        var save = route.time - r.time;
+        var save = remainingTime() - r.time;
         if (save >= 120) {
             offer = [r, save];
             offerAt = System.getTimer();

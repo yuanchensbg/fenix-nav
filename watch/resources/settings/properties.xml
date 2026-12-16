@@ -1,5 +1,7 @@
 <properties>
     <property id="apiKey" type="string"></property>
+    <property id="amapKey" type="string"></property>
+    <property id="provider" type="number">0</property>
     <property id="dest" type="string"></property>
     <property id="fav1" type="string"></property>
     <property id="fav2" type="string"></property>

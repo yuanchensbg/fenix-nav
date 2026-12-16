@@ -25,8 +25,12 @@ class MapTiles {
     }
 
     hidden function k(z, x, y) as String {
-        return type.toString() + "/" + z.toString() + "/" + x.toString() + "/" + y.toString();
+        return (amap ? "a" : "t") + type.toString() + "/" + z.toString() + "/" + x.toString() + "/" + y.toString();
     }
+
+    // AMap static maps in China (no satellite there -> TomTom satellite), TomTom tiles elsewhere.
+    hidden var amap = false;
+    hidden function src(lat, lon) { amap = (type != 2) && Prov.amap(lat, lon); }
 
     function clear() {
         cache = {};
@@ -48,14 +52,17 @@ class MapTiles {
 
     // Requests the next missing tile, if any.
     function load(lat, lon, z) {
-        if (pendKey != null || Tom.key().length() == 0) { return; }
+        if (pendKey != null) { return; }
+        src(lat, lon);
+        if ((amap ? Amap.key() : Tom.key()).length() == 0) { return; }
         if (!(Communications has :makeImageRequest)) { return; }
         var t = around(lat, lon, z);
         for (var i = 0; i < t.size(); i++) {
             var key = k(z, t[i][0], t[i][1]);
             if (cache[key] == null) {
                 pendKey = key;
-                Communications.makeImageRequest(Tom.tileUrl(type, z, t[i][0], t[i][1]), null,
+                var url = amap ? Amap.tileUrl(z, t[i][0], t[i][1]) : Tom.tileUrl(type, z, t[i][0], t[i][1]);
+                Communications.makeImageRequest(url, null,
                     {:maxWidth => TS.toNumber(), :maxHeight => TS.toNumber()}, method(:onTile));
                 return;
             }
@@ -81,6 +88,7 @@ class MapTiles {
     // sc = screen px per tile px, tilt = vertical squash for the slanted view (1 = flat).
     function draw(dc, lat, lon, z, cx, cy, rot, sc, tilt) {
         if (!(dc has :drawBitmap2)) { return; }
+        src(lat, lon);
         var X = tx(lon, z) * TS;
         var Y = ty(lat, z) * TS;
         var t = around(lat, lon, z);
