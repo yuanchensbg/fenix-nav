@@ -308,6 +308,9 @@ class NavView extends WatchUi.View {
             if (System.getTimer() - md.zoomShownAt < 2500) {
                 dc.setColor(dark ? Graphics.COLOR_WHITE : 0x202124, TR);
                 dc.drawText(cx, h * 0.74, Graphics.FONT_XTINY, Lang.format(Txt.t(Rez.Strings.ZoomLvl), [z]), C);
+            } else if (tiles.errText().length() > 0) {
+                dc.setColor(0xD93025, TR);
+                dc.drawText(cx, h * 0.74, Graphics.FONT_XTINY, tiles.errText(), C);
             } else if (tiles.loading()) {
                 dc.setColor(0x5F6368, TR);
                 dc.drawText(cx, h * 0.74, Graphics.FONT_XTINY, Txt.t(Rez.Strings.MapWait), C);
