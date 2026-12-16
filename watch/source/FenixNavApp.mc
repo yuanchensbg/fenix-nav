@@ -12,6 +12,7 @@ class FenixNavApp extends Application.AppBase {
     var tiles;
     hidden var timer;
     hidden var ticks = 0;
+    hidden var quarter = 0;
 
     function initialize() {
         AppBase.initialize();
@@ -43,7 +44,7 @@ class FenixNavApp extends Application.AppBase {
             Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPos));
         }
         timer = new Timer.Timer();
-        timer.start(method(:onTick), 1000, true);
+        timer.start(method(:onTick), 250, true);
         if (AUTO_DEMO) { model.startDemo(); }
     }
 
@@ -59,7 +60,14 @@ class FenixNavApp extends Application.AppBase {
         WatchUi.requestUpdate();
     }
 
+    // 4x per second: redraw the map so it follows the compass while standing;
+    // everything else runs once per second.
     function onTick() as Void {
+        quarter++;
+        if (quarter % 4 != 0) {
+            if (model.mode == 1 && model.headUp && !model.moving()) { WatchUi.requestUpdate(); }
+            return;
+        }
         model.tick();
         guide.tick();
         ticks++;

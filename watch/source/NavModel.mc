@@ -3,6 +3,7 @@ import Toybox.Attention;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Position;
+import Toybox.Sensor;
 import Toybox.System;
 import Toybox.WatchUi;
 
@@ -98,16 +99,44 @@ class NavModel {
         zoomShownAt = System.getTimer();
     }
 
-    // Map rotation source: GPS course while moving, watch compass otherwise.
+    // Map rotation source: GPS course while driving, the watch compass when standing or walking.
+    function moving() as Boolean { return heading >= 0 && (speed > 2.5 || demo || sim); }
+
     function headingDeg() {
-        if (heading >= 0 && (speed > 2.5 || demo)) { return heading; }
+        if (moving()) { smooth = heading; return heading; }
+        var now = System.getTimer();
+        if (now - smoothAt < 60 && smooth >= 0) { return smooth; }   // once per frame
+        smoothAt = now;
+        var c = compass();
+        if (c < 0) { return smooth >= 0 ? smooth : (heading >= 0 ? heading : 0.0); }
+        if (smooth < 0) { smooth = c; return c; }
+        // gentle low-pass, the short way round 0/360
+        var d = c - smooth;
+        if (d > 180.0) { d -= 360.0; } else if (d < -180.0) { d += 360.0; }
+        smooth += d * 0.4;
+        if (smooth < 0.0) { smooth += 360.0; } else if (smooth >= 360.0) { smooth -= 360.0; }
+        return smooth;
+    }
+
+    // Magnetic compass of the watch in degrees, -1 = not available.
+    hidden function compass() as Float {
+        if (Toybox has :Sensor) {
+            var si = Sensor.getInfo();
+            if (si != null && (si has :heading) && si.heading != null) {
+                var d = Math.toDegrees(si.heading).toFloat();
+                return d < 0 ? d + 360.0 : d;
+            }
+        }
         var info = Activity.getActivityInfo();
         if (info != null && info.currentHeading != null) {
-            var d = Math.toDegrees(info.currentHeading);
-            return d < 0 ? d + 360 : d;
+            var d = Math.toDegrees(info.currentHeading).toFloat();
+            return d < 0 ? d + 360.0 : d;
         }
-        return heading >= 0 ? heading : 0.0;
+        return -1.0;
     }
+
+    hidden var smooth = -1.0;
+    hidden var smoothAt = 0;
 
     // ---------------------------------------------------------------- vibration
     function checkVibe() {
