@@ -48,8 +48,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\release.ps1 -Notes "wa
 Dann am **iPhone**:
 
 1. Paket laden: <https://github.com/yuanchensbg/fenix-nav/releases/latest/download/FenixNav.iq>
-2. <https://apps.garmin.com/developer> → *Fenix Nav* → *Neue Version hochladen* → Datei wählen → Senden
-3. Connect IQ-App → Fenix Nav → *Aktualisieren*
+2. <https://apps-developer.garmin.com> → *Fenix Nav* → *Neue Version hochladen* → Datei wählen → Senden
+3. Im selben Dashboard bei *Fenix Nav* → *Download* → Uhr bestätigen → *Erlauben* – die Uhr bekommt die App beim nächsten Sync über die Connect IQ-App
 
 Die erste Veröffentlichung: auf der Entwicklerseite *App hochladen* → `FenixNav.iq` wählen → als **Beta-App**
 markieren (nur für das eigene Garmin-Konto sichtbar, keine Prüfung durch Garmin).

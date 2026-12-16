@@ -53,5 +53,5 @@ try {
 Write-Host ''
 Write-Host 'Fertig. Jetzt am iPhone:' -ForegroundColor Green
 Write-Host "  1. Datei laden:  https://github.com/$Repo/releases/latest/download/FenixNav.iq"
-Write-Host '  2. Hochladen:    https://apps.garmin.com/developer  (Fenix Nav > Neue Version hochladen)'
-Write-Host '  3. Connect IQ-App > Fenix Nav > Aktualisieren'
+Write-Host '  2. Hochladen:    https://apps-developer.garmin.com  (Fenix Nav > Neue Version hochladen)'
+Write-Host '  3. Im Dashboard bei Fenix Nav: Download > Geraet bestaetigen > Erlauben (installiert beim naechsten Sync)'
