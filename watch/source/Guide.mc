@@ -712,6 +712,21 @@ class Guide {
     }
 
     // Is a map point in a traffic jam? (for the red/orange route line)
+    // Route points `step`, 2*`step` ... metres ahead (for loading map tiles in advance).
+    function ahead(step as Float, count as Number) as Array {
+        var out = [];
+        if (route == null || md.navState != 1) { return out; }
+        var n = route.lat.size();
+        var i = seg;
+        for (var c = 1; c <= count; c++) {
+            var s = along + step * c;
+            while (i < n - 1 && route.cum[i] < s) { i++; }
+            out.add([route.lat[i], route.lon[i]]);
+            if (i >= n - 1) { break; }
+        }
+        return out;
+    }
+
     function jamAt(i as Number) as Number {
         for (var k = 0; k < route.jams.size(); k++) {
             var j = route.jams[k];

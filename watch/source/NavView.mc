@@ -303,7 +303,9 @@ class NavView extends WatchUi.View {
             icon(dc, cx, h * 0.47, w * 0.2, 0x1A73E8, Graphics.COLOR_WHITE, 0x202124);
         } else {
             tiles.draw(dc, md.lat, md.lon, z, px, py, rot, sc, tilt);
-            tiles.load(md.lat, md.lon, z);
+            // preload the route ahead: points about 1.5 and 3 tile widths further on
+            var tileM = (40075016.0 * Math.cos(Math.toRadians(md.lat)) / Math.pow(2, z)).toFloat();
+            tiles.load(md.lat, md.lon, z, gd.ahead(tileM * 1.5, 2));
             drawRoute(dc, z, px, py, rot, sc, tilt, w);
             if (System.getTimer() - md.zoomShownAt < 2500) {
                 dc.setColor(dark ? Graphics.COLOR_WHITE : 0x202124, TR);
