@@ -155,6 +155,27 @@ class Decoder {
     }
 }
 
+// List of search suggestions; selecting one starts the navigation.
+class SuggestDelegate extends WatchUi.Menu2InputDelegate {
+    hidden var gd;
+    hidden var q;
+    hidden var list;
+
+    function initialize(guide, query, items) {
+        Menu2InputDelegate.initialize();
+        gd = guide;
+        q = query;
+        list = items;
+    }
+
+    function onSelect(item) {
+        var i = item.getId();
+        WatchUi.popView(WatchUi.SLIDE_DOWN);
+        if (i instanceof Lang.Number && i < list.size()) { gd.pick(q, list[i]); }
+        WatchUi.requestUpdate();
+    }
+}
+
 module Geo {
     const R = 6371000.0;
     // Fast equirectangular distance in metres (fine for the short hops we use).
@@ -217,18 +238,67 @@ class Guide {
         if (code != 200 || !(data instanceof Lang.Dictionary)) { md.status = Tom.errText(code); WatchUi.requestUpdate(); return; }
         var res = data["results"];
         if (!(res instanceof Lang.Array) || res.size() == 0) { md.status = "Ziel nicht gefunden"; WatchUi.requestUpdate(); return; }
-        var r = res[0];
+        // up to 6 suggestions: [title, subtitle, lat, lon]
+        var list = [];
+        for (var i = 0; i < res.size() && list.size() < 6; i++) {
+            var it = suggestion(res[i]);
+            if (it != null) { list.add(it); }
+        }
+        res = null;
+        data = null;
+        if (list.size() == 0) { md.status = "Ziel nicht gefunden"; WatchUi.requestUpdate(); return; }
+        md.status = "";
+        if (list.size() == 1) { pick(q, list[0]); return; }
+        var menu = new WatchUi.Menu2({:title => "Vorschläge"});
+        for (var i = 0; i < list.size(); i++) {
+            menu.addItem(new WatchUi.MenuItem(list[i][0], list[i][1], i, null));
+        }
+        WatchUi.pushView(menu, new SuggestDelegate(self, q, list), WatchUi.SLIDE_UP);
+        WatchUi.requestUpdate();
+    }
+
+    // Search hit -> [title, "street, town · 3,2 km", lat, lon]
+    hidden function suggestion(r) {
         var p = r["position"];
-        if (p == null) { md.status = "Ziel nicht gefunden"; WatchUi.requestUpdate(); return; }
-        var name = q;
+        if (p == null || p["lat"] == null || p["lon"] == null) { return null; }
         var poi = r["poi"];
         var adr = r["address"];
-        if (poi != null && poi["name"] != null) { name = poi["name"].toString(); }
-        else if (adr != null && adr["freeformAddress"] != null) { name = adr["freeformAddress"].toString(); }
-        var la = p["lat"].toFloat();
-        var lo = p["lon"].toFloat();
-        if (q != null) { Application.Storage.setValue("geo:" + q, [name, la, lo]); }
-        start(name, la, lo);
+        var title = "";
+        var sub = "";
+        var town = "";
+        var street = "";
+        if (adr != null) {
+            if (adr["municipality"] != null) { town = adr["municipality"].toString(); }
+            if (adr["streetName"] != null) {
+                street = adr["streetName"].toString();
+                if (adr["streetNumber"] != null) { street += " " + adr["streetNumber"].toString(); }
+            }
+        }
+        if (poi != null && poi["name"] != null) {
+            title = poi["name"].toString();
+            sub = street.length() > 0 ? street + ", " + town : town;
+        } else if (street.length() > 0) {
+            title = street;
+            sub = town;
+        } else if (adr != null && adr["freeformAddress"] != null) {
+            title = adr["freeformAddress"].toString();
+        }
+        if (title.length() == 0) { return null; }
+        var d = r["dist"];
+        if (d != null) {
+            var km = d.toFloat() / 1000.0;
+            var ks = km < 10 ? km.format("%.1f") : km.toNumber().toString();
+            var dot = ks.find(".");
+            if (dot != null) { ks = ks.substring(0, dot) + "," + ks.substring(dot + 1, ks.length()); }
+            sub = (sub.length() > 0 ? sub + " · " : "") + ks + " km";
+        }
+        return [title, sub, p["lat"].toFloat(), p["lon"].toFloat()];
+    }
+
+    // Chosen suggestion: remember it for this search text, then navigate.
+    function pick(q, it) {
+        if (q != null) { Application.Storage.setValue("geo:" + q, [it[0], it[2], it[3]]); }
+        start(it[0], it[2], it[3]);
     }
 
     function start(name, la, lo) {

@@ -19,8 +19,9 @@ module Tom {
     }
 
     // Free-text search (addresses and places such as "Hofer Salzburg"), biased to the current position.
+    // typeahead: the last word may be incomplete ("Getreideg 9", "Hofer Salz").
     function searchUrl(q as String, lat, lon) as String {
-        var u = BASE + "/search/2/search/" + q + ".json?key=" + key() + "&limit=1&language=de-DE";
+        var u = BASE + "/search/2/search/" + q + ".json?key=" + key() + "&limit=6&typeahead=true&language=de-DE";
         if (lat != 0.0 || lon != 0.0) { u += "&lat=" + fmt(lat) + "&lon=" + fmt(lon); }
         return Communications.encodeURL(u);
     }
