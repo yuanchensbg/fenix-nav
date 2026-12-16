@@ -177,8 +177,12 @@ class NavView extends WatchUi.View {
         else if (md.status.length() > 0) { hint = md.status; col = 0xF28B82; }
         dc.setColor(col, TR);
         dc.drawText(cx, h * 0.70, Graphics.FONT_XTINY, fit(dc, hint, Graphics.FONT_XTINY, w * 0.8), C);
-        dc.setColor(md.hasFix ? 0x81C995 : 0x9A9A9A, TR);
-        dc.drawText(cx, h * 0.82, Graphics.FONT_XTINY, Txt.t(md.hasFix ? Rez.Strings.GpsOk : Rez.Strings.GpsWait), C);
+        var gs = Rez.Strings.GpsWait;
+        var gc = 0x9A9A9A;
+        if (md.hasFix && md.approx) { gs = Rez.Strings.GpsRough; gc = 0xF9AB00; }
+        else if (md.hasFix) { gs = Rez.Strings.GpsOk; gc = 0x81C995; }
+        dc.setColor(gc, TR);
+        dc.drawText(cx, h * 0.82, Graphics.FONT_XTINY, Txt.t(gs), C);
     }
 
     hidden function drawArrived(dc, w, h) {
@@ -306,8 +310,14 @@ class NavView extends WatchUi.View {
             }
         }
 
-        // position marker
+        // position marker (with a grey halo while the position is only rough)
         var r = w * 0.045;
+        if (md.approx) {
+            dc.setColor(0x9AA0A6, TR);
+            dc.setPenWidth(3);
+            dc.drawCircle(px, py, r * 2.6);
+            dc.setPenWidth(1);
+        }
         dc.setColor(Graphics.COLOR_WHITE, TR);
         dc.fillCircle(px, py, r);
         var a = Math.toRadians(md.headUp ? 0.0 : hd);

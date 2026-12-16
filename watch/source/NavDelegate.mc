@@ -38,7 +38,7 @@ class NavDelegate extends WatchUi.BehaviorDelegate {
     function onBack() {
         if (gd.offer != null) { gd.declineOffer(); WatchUi.requestUpdate(); return true; }
         if (md.mode == 1) { md.mode = 0; WatchUi.requestUpdate(); return true; }
-        if (md.active && !md.demo && gd.route == null) { gd.stop(); WatchUi.requestUpdate(); return true; }
+        if (md.active && !md.demo && gd.route == null) { gd.stop(); md.sim = false; WatchUi.requestUpdate(); return true; }
         return false;
     }
 
@@ -99,7 +99,8 @@ class NavDelegate extends WatchUi.BehaviorDelegate {
         if (md.demo) {
             menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.DemoStop), null, :demo, null));
         } else if (!md.active) {
-            menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.Demo), null, :demo, null));
+            menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.SimDemo), Txt.t(Rez.Strings.SimDemoSub), :sim, null));
+            menu.addItem(new WatchUi.MenuItem(Txt.t(Rez.Strings.Demo), Txt.t(Rez.Strings.DemoSub), :demo, null));
         }
         WatchUi.pushView(menu, new NavMenuDelegate(md, gd, tiles), WatchUi.SLIDE_UP);
         return true;
@@ -142,8 +143,12 @@ class NavMenuDelegate extends WatchUi.Menu2InputDelegate {
             md.headUp = !md.headUp;
         } else if (id == :demo) {
             if (md.demo) { md.stopDemo(); } else { gd.stop(); md.startDemo(); }
+        } else if (id == :sim) {
+            md.mode = 1;                  // start on the map
+            gd.startSim();
         } else if (id == :stop) {
             gd.stop();
+            md.sim = false;
             md.mode = 0;
         } else if (id == :type) {
             WatchUi.popView(WatchUi.SLIDE_DOWN);

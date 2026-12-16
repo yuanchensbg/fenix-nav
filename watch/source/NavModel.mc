@@ -33,6 +33,9 @@ class NavModel {
     var speed = 0.0;        // m/s
     var heading = -1.0;     // GPS course in degrees, -1 = unknown
     var accuracy = 50.0;    // metres
+    var approx = false;     // only a rough / last known position (indoors)
+    var fixAt = 0;          // time of the last real fix
+    var sim = false;        // demo drive on a real route (GPS ignored)
 
     // map
     var mode = 0;           // 0 = turn view, 1 = map view
@@ -49,20 +52,32 @@ class NavModel {
     function initialize() {}
 
     // ---------------------------------------------------------------- GPS
+    // Takes every position the watch has: real fixes, and indoors also the last
+    // known / weak position (shown as "Standort ungefähr") so routing can start.
     function onPosition(info as Position.Info) {
         if (info == null || info.position == null) { return; }
         var q = info.accuracy;
-        if (q != null && q < Position.QUALITY_POOR) { return; }
+        if (q == null || q == Position.QUALITY_NOT_AVAILABLE) { return; }
+        var rough = (q == Position.QUALITY_LAST_KNOWN);
+        // a fresh real fix beats a rough one
+        if (rough && hasFix && !approx && System.getTimer() - fixAt < 15000) { return; }
         var d = info.position.toDegrees();
-        lat = d[0].toFloat();
-        lon = d[1].toFloat();
+        var la = d[0].toFloat();
+        var lo = d[1].toFloat();
+        if (la == 0.0 && lo == 0.0) { return; }
+        lat = la;
+        lon = lo;
         hasFix = true;
-        if (info.speed != null) { speed = info.speed; }
-        if (info.heading != null && speed > 1.5) {
-            var h = Math.toDegrees(info.heading);
-            heading = h < 0 ? h + 360 : h;
+        approx = rough;
+        if (!rough) {
+            fixAt = System.getTimer();
+            if (info.speed != null) { speed = info.speed; }
+            if (info.heading != null && speed > 1.5) {
+                var h = Math.toDegrees(info.heading);
+                heading = h < 0 ? h + 360 : h;
+            }
         }
-        accuracy = (q == Position.QUALITY_GOOD) ? 10.0 : (q == Position.QUALITY_USABLE ? 25.0 : 50.0);
+        accuracy = rough ? 150.0 : ((q == Position.QUALITY_GOOD) ? 10.0 : (q == Position.QUALITY_USABLE ? 25.0 : 60.0));
     }
 
     // Zoom level: closer when slow, wider on the motorway; UP/DOWN shift it.

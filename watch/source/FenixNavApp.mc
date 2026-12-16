@@ -25,7 +25,23 @@ class FenixNavApp extends Application.AppBase {
         if (t instanceof Lang.Number) { tiles.type = t; }
         var tl = Application.Storage.getValue("tilt");
         if (tl instanceof Lang.Boolean) { model.tilt = tl; }
-        Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPos));
+        // last known position at once (indoors), then all satellite systems, dual-frequency if possible
+        model.onPosition(Position.getInfo());
+        var opt = {:acquisitionType => Position.LOCATION_CONTINUOUS};
+        if (Position has :hasConfigurationSupport) {
+            if ((Position has :CONFIGURATION_GPS_GLONASS_GALILEO_BEIDOU_L1_L5)
+                    && Position.hasConfigurationSupport(Position.CONFIGURATION_GPS_GLONASS_GALILEO_BEIDOU_L1_L5)) {
+                opt[:configuration] = Position.CONFIGURATION_GPS_GLONASS_GALILEO_BEIDOU_L1_L5;
+            } else if ((Position has :CONFIGURATION_GPS_GLONASS_GALILEO_BEIDOU_L1)
+                    && Position.hasConfigurationSupport(Position.CONFIGURATION_GPS_GLONASS_GALILEO_BEIDOU_L1)) {
+                opt[:configuration] = Position.CONFIGURATION_GPS_GLONASS_GALILEO_BEIDOU_L1;
+            }
+        }
+        try {
+            Position.enableLocationEvents(opt, method(:onPos));
+        } catch (e) {
+            Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPos));
+        }
         timer = new Timer.Timer();
         timer.start(method(:onTick), 1000, true);
         if (AUTO_DEMO) { model.startDemo(); }
@@ -37,6 +53,7 @@ class FenixNavApp extends Application.AppBase {
     }
 
     function onPos(info as Position.Info) as Void {
+        if (model.sim) { return; }      // demo drive moves the position itself
         model.onPosition(info);
         guide.onPosition();
         WatchUi.requestUpdate();

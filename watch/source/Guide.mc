@@ -301,7 +301,46 @@ class Guide {
         start(it[0], it[2], it[3]);
     }
 
+    // Demo drive: real TomTom route through Salzburg, driven automatically.
+    function startSim() {
+        if (Tom.key().length() == 0) { md.status = "TomTom-Schlüssel fehlt"; return; }
+        md.lat = 47.8058;       // Mirabellplatz
+        md.lon = 13.0420;
+        md.hasFix = true;
+        md.approx = false;
+        md.speed = 0.0;
+        md.heading = 180.0;
+        start("Demo: Flughafen Salzburg", 47.7933, 13.0043);
+        md.sim = true;
+    }
+
+    // Moves the demo position 14 m/s (~50 km/h) along the route.
+    hidden function simStep() {
+        var n = route.lat.size();
+        var s = along + 14.0;
+        var i = seg;
+        while (i < n - 2 && route.cum[i + 1] < s) { i++; }
+        var a = route.cum[i];
+        var b = route.cum[i + 1];
+        var t = (b > a) ? (s - a) / (b - a) : 1.0;
+        if (t > 1.0) { t = 1.0; }
+        var la = route.lat[i] + (route.lat[i + 1] - route.lat[i]) * t;
+        var lo = route.lon[i] + (route.lon[i + 1] - route.lon[i]) * t;
+        var dy = route.lat[i + 1] - route.lat[i];
+        var dx = (route.lon[i + 1] - route.lon[i]) * Math.cos(Math.toRadians(la));
+        if (dx != 0.0 || dy != 0.0) {
+            var h = Math.toDegrees(Math.atan2(dx, dy));
+            md.heading = h < 0 ? h + 360 : h;
+        }
+        md.lat = la;
+        md.lon = lo;
+        md.speed = 14.0;
+        md.accuracy = 5.0;
+        onPosition();
+    }
+
     function start(name, la, lo) {
+        md.sim = false;
         stop();
         dest = [name, la, lo];
         md.demo = false;
@@ -528,6 +567,7 @@ class Guide {
         var thr = md.accuracy * 1.5;
         if (thr < 40.0) { thr = 40.0; }
         if (dist > thr) {
+            if (md.approx) { return; }      // rough indoor position: don't re-route on it
             off++;
             if (off >= 3 && !busy && System.getTimer() - lastReroute > REROUTE_GAP_MS) {
                 md.navState = 2;
@@ -599,6 +639,7 @@ class Guide {
         var now = System.getTimer();
         if (offer != null && now - offerAt > OFFER_MS) { offer = null; }
         if (pendingStart) { tryStart(); }
+        if (md.sim && route != null && md.navState == 1 && decoder == null) { simStep(); }
         if (route != null && md.navState != 3 && !busy && decoder == null && now - lastRefresh > REFRESH_MS) {
             request(true);
         }

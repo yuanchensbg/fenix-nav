@@ -6,6 +6,7 @@
     <string id="NoKey">TomTom-Schlüssel in Connect IQ eintragen</string>
     <string id="GpsOk">GPS bereit</string>
     <string id="GpsWait">GPS wird gesucht ...</string>
+    <string id="GpsRough">Standort ungefähr</string>
     <string id="Routing">Route wird berechnet ...</string>
     <string id="BackHint">BACK = beenden</string>
     <string id="Arrived">Ziel erreicht</string>
@@ -19,7 +20,10 @@
     <string id="OfferKeys">START = ja   BACK = nein</string>
 
     <string id="Menu">Fenix Nav</string>
-    <string id="Demo">Demo starten</string>
+    <string id="Demo">Demo ohne Karte</string>
+    <string id="DemoSub">Pfeile, ohne Internet</string>
+    <string id="SimDemo">Demo-Fahrt mit Karte</string>
+    <string id="SimDemoSub">echte Route in Salzburg</string>
     <string id="DemoStop">Demo beenden</string>
     <string id="StopNav">Navigation beenden</string>
     <string id="Orient">Kartenausrichtung</string>
